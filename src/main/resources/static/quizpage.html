@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Quiz</title>
+</head>
+<body>
+    <main>
+        <p id="progress">Loading...</p>
+        <h2 id="question-text"></h2>
+        <div id="options"></div>
+        <p id="message"></p>
+        <button id="next" class="start-button">Next</button>
+    </main>
+
+    <script>
+        let questions = [];
+        let current = 0;
+        let answers = {};
+
+        fetch("/questions")
+            .then(response => response.json())
+            .then(data => {
+                questions = data;
+                showQuestion();
+            })
+            .catch(() => {
+                document.getElementById("progress").textContent =
+                    "Could not load questions. Is the server running?";
+            });
+
+        function showQuestion() {
+            const q = questions[current];
+            document.getElementById("progress").textContent =
+                "Question " + (current + 1) + " of " + questions.length;
+            document.getElementById("question-text").textContent = q.text;
+
+            const box = document.getElementById("options");
+            box.innerHTML = "";
+
+            q.options.forEach(function (opt) {
+                const btn = document.createElement("button");
+                btn.textContent = opt;
+                btn.className = "option";
+                btn.onclick = function () {
+                    answers[q.id] = opt;
+                    document.querySelectorAll(".option")
+                        .forEach(b => b.classList.remove("selected"));
+                    btn.classList.add("selected");
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        document.getElementById("next").onclick = function () {
+            const q = questions[current];
+            if (answers[q.id] === undefined) {
+                document.getElementById("message").textContent = "Please choose an answer first";
+                return;
+            }
+            document.getElementById("message").textContent = "";
+            current++;
+            if (current < questions.length) {
+                showQuestion();
+            } else {
+                finish();
+            }
+        };
+
+        function finish() {
+            document.getElementById("progress").textContent = "Checking your answers...";
+            document.getElementById("question-text").textContent = "";
+            document.getElementById("options").innerHTML = "";
+            document.getElementById("next").style.display = "none";
+
+            fetch("/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(answers)
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Server answered with status " + response.status);
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    document.getElementById("progress").textContent = "Done!";
+                    document.getElementById("question-text").textContent =
+                        "Score: " + result.score + " / " + result.total;
+                    document.getElementById("message").textContent =
+                        "Percentage: " + result.percent.toFixed(1) + "%";
+                })
+                .catch(error => {
+                    document.getElementById("progress").textContent = "Could not check your answers.";
+                    document.getElementById("question-text").textContent = error.message;
+                });
+        }
+    </script>
+</body>
+</html>
