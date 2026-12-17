@@ -26,6 +26,10 @@ public class Question {
         return options;
     }
 
+    public String getCorrectAnswer() {
+        return correctAnswer;
+    }
+
     public boolean isCorrect(String answer) {
         return correctAnswer.equalsIgnoreCase(answer);
     }

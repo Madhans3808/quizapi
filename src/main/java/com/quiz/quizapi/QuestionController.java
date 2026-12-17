@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @RestController
 public class QuestionController {
@@ -74,6 +75,19 @@ public class QuestionController {
             }
         }
         return new Result(score, questions.size());
+    }
+    @PostMapping("/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Question addQuestion(@RequestBody NewQuestion request){
+        int id = questions.size() + 1;
+        Question saved=new Question(id,
+                request.getText(),
+                request.getOptions(),
+                request.getCorrectAnswer());
+        questions.add(saved);
+        return saved;
+
+
     }
 
 }
