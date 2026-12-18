@@ -1,5 +1,6 @@
 package com.quiz.quizapi;
 
+
 public class NewQuestion{
     private String text;
     private String[] options;
@@ -24,5 +25,4 @@ public class NewQuestion{
         this.correctAnswer=correctAnswer;
 
     }
-
 }
