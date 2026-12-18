@@ -25,6 +25,10 @@ public class Question {
     public String[] getOptions() {
         return options;
     }
+    
+    String answerforUpdate(){
+        return correctAnswer;
+    }
 
     public boolean isCorrect(String answer) {
         return correctAnswer.equalsIgnoreCase(answer);

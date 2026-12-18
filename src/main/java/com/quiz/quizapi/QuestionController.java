@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -83,7 +84,8 @@ public class QuestionController {
         @PostMapping("/questions")
         @ResponseStatus(HttpStatus.CREATED)
         public Question addQuestion(@RequestBody NewQuestion request) {
-                if (request.getText() == null || request.getText().isEmpty() || request.getOptions() == null) {
+                if (request.getText() == null || request.getText().isEmpty() || request.getOptions() == null
+                                || request.getCorrectAnswer() == null) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Text and options are required");
                 }
                 int id = questions.size() + 1;
@@ -95,23 +97,27 @@ public class QuestionController {
                 return saved;
 
         }
+
         @DeleteMapping("/questions/{id}")
         @ResponseStatus(HttpStatus.NO_CONTENT)
-         public void deleteQuestion(@PathVariable int id) {
+        public void deleteQuestion(@PathVariable int id) {
                 boolean removed = questions.removeIf(q -> q.getId() == id);
                 if (!removed) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found");
                 }
         }
+
         @PutMapping("/questions/{id}")
-         public Question updatenewchange(@PathVariable int id, @RequestBody NewQuestion request) {
-                if (request.getText() == null || request.getText().isEmpty() || request.getOptions() == null) {
+        public Question updatenewchange(@PathVariable int id, @RequestBody NewQuestion request) {
+                if (request.getText() == null || request.getText().isEmpty() || request.getOptions() == null
+                                || request.getCorrectAnswer() == null) {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Text and options are required");
                 }
                 for (int i = 0; i < questions.size(); i++) {
                         Question current = questions.get(i);
                         if (current.getId() == id) {
-                                Question updated = new Question(current.getId(), request.getText(),request.getOptions(),request.getCorrectAnswer());
+                                Question updated = new Question(current.getId(), request.getText(),
+                                                request.getOptions(), request.getCorrectAnswer());
                                 questions.set(i, updated);
                                 return updated;
                         }
@@ -119,5 +125,26 @@ public class QuestionController {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found");
         }
 
+        @PatchMapping("/questions/{id}")
+        public Question patchQuestion(@PathVariable int id, @RequestBody NewQuestion request) {
+                for (int i = 0; i < questions.size(); i++) {
+                        Question current = questions.get(i);
+                        if (current.getId() == id) {
+                                String text = (request.getText() != null)
+                                                ? request.getText()
+                                                : current.getText();
+                                String[] options = (request.getOptions() != null)
+                                                ? request.getOptions()
+                                                : current.getOptions();
+                                String correctAnswer = (request.getCorrectAnswer() != null)
+                                                ? request.getCorrectAnswer()
+                                                : current.answerforUpdate();
 
+                                Question updated = new Question(current.getId(), text, options, correctAnswer);
+                                questions.set(i, updated);
+                                return updated;
+                        }
+                }
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found");
+        }
 }
