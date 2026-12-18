@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
@@ -101,7 +102,22 @@ public class QuestionController {
                 if (!removed) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found");
                 }
-         }
+        }
+        @PutMapping("/questions/{id}")
+         public Question updatenewchange(@PathVariable int id, @RequestBody NewQuestion request) {
+                if (request.getText() == null || request.getText().isEmpty() || request.getOptions() == null) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Text and options are required");
+                }
+                for (int i = 0; i < questions.size(); i++) {
+                        Question current = questions.get(i);
+                        if (current.getId() == id) {
+                                Question updated = new Question(current.getId(), request.getText(),request.getOptions(),request.getCorrectAnswer());
+                                questions.set(i, updated);
+                                return updated;
+                        }
+                }
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question not found");
+        }
 
 
 }
